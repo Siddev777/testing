@@ -1,0 +1,30 @@
+import streamlit as st
+import openai
+
+# Set up your OpenAI API key here
+openai.api_key = 'YOUR_OPENAI_API_KEY'
+
+st.set_page_config(page_title="ChatGPT-like App", page_icon="🤖")
+st.title("🤖 ChatGPT-like Chatbot")
+
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+user_input = st.text_input("You:", key="input")
+submit = st.button("Send")
+
+if submit and user_input:
+    st.session_state.history.append(("user", user_input))
+    with st.spinner("Thinking..."):
+        response = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",
+            messages=[{"role": role, "content": content} for role, content in st.session_state.history]
+        )
+        ai_message = response.choices[0].message["content"]
+        st.session_state.history.append(("assistant", ai_message))
+
+for role, message in st.session_state.history:
+    if role == "user":
+        st.markdown(f"**You:** {message}")
+    else:
+        st.markdown(f"**ChatGPT:** {message}")
